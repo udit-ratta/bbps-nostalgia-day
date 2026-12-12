@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBPS Nostalgia Day</title>
+<meta name="claude:search" content="A mobile microsite for a school alumni reunion day, styled like a retro poster in a dark app layout with a bottom navigation bar. Visitors see a countdown, the day's agenda with a live now-playing highlight, a classmates directory with Then and Now profiles, and a photo memories gallery. Classmates can submit profiles and photos, which organisers approve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Alfa+Slab+One&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7efdc,#111b2e);--card:light-dark(#fffaf0,#1a2740);--line:light-dark(#e3d4b4,#2b3b5a);
+--ink:light-dark(#16264a,#f5ecd7);--soft:light-dark(#4c5a78,#b9b3a4);
+--navy:#1b2f5c;--teal:#24868c;--orange:#e0602a;--gold:#e8a937;--acc:light-dark(#c8501f,#f08a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+.ui{font-family:Inter,system-ui,sans-serif}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--navy);color:#f5ecd7;border-bottom:3px solid var(--orange)}
+header.top b{font:600 15px/1.2 Inter,sans-serif}header.top small{display:block;font:12px Inter,sans-serif;opacity:.75}
+.logo{width:34px;height:34px;flex:none}
+main{max-width:1240px;margin:0 auto;padding:16px 24px}
+section.view{display:none}section.view.on{display:block}
+h1,h2,h3{line-height:1.1;margin:0 0 8px}
+h2{font-size:30px}h3{font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.lab{font:600 12px/1.3 Inter,sans-serif;color:var(--acc);margin-bottom:4px}
+.muted{color:var(--soft)}
+/* hero */
+.hero{position:relative;overflow:hidden;margin:-16px calc(50% - 50vw) 16px;padding:34px 20px 28px;background:#f4e9cf;color:#16264a;text-align:center}
+.hero svg.st{position:absolute;width:150px;height:150px}
+.hero .s1{top:-6px;left:-6px}.hero .s2{bottom:-6px;right:-6px;transform:rotate(180deg)}
+.hero p{position:relative;margin:0}
+.plaque{position:relative;display:inline-block;margin:14px auto 12px;padding:14px 26px 12px;background:#1b2f5c;border:3px solid #c99a3b;border-radius:22px;box-shadow:0 0 0 5px #f4e9cf,0 0 0 7px #c99a3b}
+.plaque .t{font:46px/1 Yellowtail,cursive;color:#f1b23b}
+.plaque .b{font:italic 600 17px "Source Serif 4",serif;color:#f5ecd7;margin-top:4px}
+.tag{font-style:italic;font-size:17px}
+.date{display:inline-block;margin-top:14px;background:#1d1d22;color:#f3d48a;border:2px solid #c99a3b;border-radius:30px;padding:8px 18px;font-weight:600;position:relative}
+.place{margin-top:10px;font-weight:600;position:relative}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin:0 0 14px}
+.count div{background:var(--navy);color:#f5ecd7;border-radius:12px;padding:10px 4px}
+.count b{display:block;font:28px/1 "Alfa Slab One",serif;color:var(--gold)}
+.count span{font:12px Inter,sans-serif;opacity:.8}
+.now{background:var(--teal);color:#fff;border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.now .lab{color:#ffe1a6}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--orange);color:#fff;font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.quick a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}
+.quick a b{display:block;font-size:18px}.quick a span{font:13px Inter,sans-serif;color:var(--soft)}
+ul.await{list-style:none;padding:0;margin:0}
+ul.await li{padding:10px 0;border-top:1px solid var(--line)}ul.await li:first-child{border:0}
+ul.await b{color:var(--acc)}
+.big{font:32px/1.05 "Alfa Slab One",serif;color:var(--ink);letter-spacing:.5px}
+/* agenda */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border:0}
+.tl .tm{font:600 14px/1.3 Inter,sans-serif;color:var(--acc)}
+.tl .tm small{display:block;font-weight:400;color:var(--soft)}
+.tl .it div{margin-bottom:2px}
+.tl li.live{background:color-mix(in srgb,var(--teal) 20%,transparent);margin:0 -16px;padding:12px 16px;border-radius:10px}
+.tl li.done{opacity:.55}
+.pill{display:inline-block;font:600 11px Inter,sans-serif;padding:3px 8px;border-radius:20px;border:1.5px solid var(--acc);color:var(--acc)}
+.pill.fill{background:var(--teal);border-color:var(--teal);color:#fff}
+/* directory */
+.filters{display:grid;gap:10px;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;min-height:40px;padding:8px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#f5ecd7}
+input[type=search],input[type=text],input[type=url],select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:16px}
+textarea{min-height:96px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);display:block}
+.pc .ph{aspect-ratio:1;background:var(--navy);display:grid;place-items:center;color:var(--gold);font:40px "Alfa Slab One",serif;overflow:hidden}
+.pc .ph img{width:100%;height:100%;object-fit:cover}
+.pc .tx{padding:10px 12px}
+.pc b{display:block;font-size:17px;line-height:1.2}
+.pc span{font:12px Inter,sans-serif;color:var(--soft)}
+.empty{text-align:center;padding:28px 16px}
+/* profile */
+.cover{height:110px;margin:-16px -16px 0;background:repeating-linear-gradient(90deg,#e0602a 0 14px,#e8a937 14px 28px,#24868c 28px 42px,#1b2f5c 42px 56px)}
+.av{width:120px;height:120px;border-radius:50%;margin-top:-60px;border:4px solid var(--card);box-shadow:0 0 0 2px var(--orange);background:var(--navy);overflow:hidden;display:grid;place-items:center;color:var(--gold);font:44px "Alfa Slab One",serif}
+.av img{width:100%;height:100%;object-fit:cover}
+.pname{font-size:32px;margin-top:10px}
+.nick{font-style:italic;font-size:20px;color:var(--soft)}
+.meta{font:500 13px Inter,sans-serif;color:var(--soft);margin:6px 0 12px}
+.lately{font-style:italic;font-size:19px;line-height:1.5}
+.tn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tn h3 span{color:var(--acc);font-size:26px;margin-left:4px}
+.tn .im{aspect-ratio:4/5;background:var(--navy);border-radius:10px;overflow:hidden;display:grid;place-items:center;color:var(--soft);font:13px Inter,sans-serif;text-align:center;padding:6px}
+.tn .im img{width:100%;height:100%;object-fit:cover}
+/* memories */
+.film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top:6px}
+.gal{columns:220px;column-gap:12px}
+@media(max-width:520px){.gal{columns:2}}
+.gal figure{break-inside:avoid;margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in}
+.gal img{width:100%;display:block}
+.gal figcaption{padding:8px 10px;font:13px/1.4 Inter,sans-serif;color:var(--soft)}
+.gal figcaption b{color:var(--ink);font-weight:600}
+/* more */
+.list a,.list div.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.list>*:first-child{border:0}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border:0}
+summary{font-weight:600;cursor:pointer;min-height:24px}
+/* nav */
+nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--navy);border-top:3px solid var(--orange);padding-bottom:env(safe-area-inset-bottom)}
+nav.bn a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;color:#c9c3b3;text-decoration:none;font:500 11.5px Inter,sans-serif;border-top:3px solid transparent;margin-top:-3px}
+nav.bn a[aria-current=page]{color:var(--gold);border-top-color:var(--gold)}
+nav.bn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* sheet */
+dialog{border:0;padding:0;border-radius:18px 18px 0 0;width:100%;max-width:640px;margin:auto auto 0;max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog form{padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.fld{margin-bottom:12px}.fld label{display:block;font:600 13px Inter,sans-serif;margin-bottom:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font:14px Inter,sans-serif;color:var(--soft);cursor:pointer}
+.drop img{max-height:90px;border-radius:8px;margin-top:6px}
+.prev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.prev img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.note{font:13px/1.45 Inter,sans-serif;color:var(--soft)}
+.msg{font:600 14px Inter,sans-serif;margin-top:10px}
+.x{float:right;background:none;border:0;font:28px/1 Inter,sans-serif;color:var(--soft);min-width:44px;min-height:44px;cursor:pointer}
+#lb{max-width:100%;max-height:100vh;margin:auto;border-radius:0;background:#000}
+#lb img{display:block;max-width:100vw;max-height:85vh;margin:auto}
+#lb p{color:#eee;padding:10px 14px;margin:0;font:14px Inter,sans-serif;text-align:center}
+.lbw{position:relative;display:flex;align-items:center;justify-content:center}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;border-radius:10px;background:#0008;color:#fff;font:40px/1 Inter,sans-serif;cursor:pointer}
+#lbPrev{left:8px}#lbNext{right:8px}
+.sample{font:12px Inter,sans-serif;color:var(--soft);margin:-4px 0 12px}
+@media(min-width:900px){
+ header.top{padding:12px max(24px,calc(50% - 596px))}
+ .hero{padding:56px 24px 48px}.hero svg.st{width:260px;height:260px}
+ .plaque{padding:22px 48px 18px}.plaque .t{font-size:84px}.plaque .b{font-size:24px}
+ .tag{font-size:21px}.date{font-size:20px;padding:10px 26px}.place{font-size:19px}
+ #v-home.on{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 22px;align-items:start}
+ #v-home>.hero,#v-home>#countWrap,#v-home>#nowCard{grid-column:1/-1}
+ #v-home>.awaits{grid-column:1/-1}
+ .colR{display:flex;flex-direction:column;align-self:stretch}.colR .fill{flex:1;margin-bottom:14px;display:flex;flex-direction:column;justify-content:center}
+ .awaits ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.awaits li:nth-child(2){border-top:0}
+ .colR .fill{background:var(--navy);color:#f5ecd7;border-color:var(--navy);padding:28px}.colR .fill p:first-child{font:italic 23px/1.45 'Source Serif 4',serif}.colR .fill .muted{color:#d9cfb8}
+ .count b{font-size:44px}.count div{padding:16px 4px}
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #v-agenda.on{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 22px;align-items:start}
+ #v-agenda>h2,#v-agenda>p{grid-column:1/-1}
+ #v-more.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;align-items:start}
+ #v-more>h2,#v-more>p.note{grid-column:1/-1}
+ #v-more>.card:last-of-type{grid-column:2;grid-row:2/span 2}
+ #v-profile.on{max-width:760px;margin:0 auto}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ nav.bn{padding-inline:max(0px,calc(50% - 400px))}
+ h2{font-size:38px}
+ .filters{grid-template-columns:minmax(0,1.4fr) auto minmax(0,.6fr);align-items:center}
+ #film-mem{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;gap:0 24px}#film-mem>.lab{grid-row:2}#film-mem>h3{grid-row:3}#film-mem>.note{grid-row:4}
+ #film-mem video{grid-row:1/-1;grid-column:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 37 36H3Z" fill="#24868c"/><path d="M20 12 30 32H10Z" fill="#1b2f5c"/><path d="M14 27h12" stroke="#f5ecd7" stroke-width="2.4"/><path d="M20 12v20" stroke="#f5ecd7" stroke-width="2.4"/></svg>
+  <div><b>Nostalgia Day</b><small>Alumni Association · Bal Bharati Public School</small></div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <svg class="st s1" viewBox="0 0 150 150" aria-hidden="true" fill="none" stroke-width="9"><path d="M0 120A120 120 0 0 1 120 0" stroke="#e0602a"/><path d="M0 104A104 104 0 0 1 104 0" stroke="#e8a937"/><path d="M0 88A88 88 0 0 1 88 0" stroke="#24868c"/><path d="M0 72A72 72 0 0 1 72 0" stroke="#1b2f5c"/></svg>
+    <svg class="st s2" viewBox="0 0 150 150" aria-hidden="true" fill="none" stroke-width="9"><path d="M0 120A120 120 0 0 1 120 0" stroke="#e0602a"/><path d="M0 104A104 104 0 0 1 104 0" stroke="#e8a937"/><path d="M0 88A88 88 0 0 1 88 0" stroke="#24868c"/><path d="M0 72A72 72 0 0 1 72 0" stroke="#1b2f5c"/></svg>
+    <p class="tag">Let's relive the memories, reconnect and celebrate our timeless bond!</p>
+    <div class="plaque"><div class="t">Nostalgia Day</div><div class="b">2001, 2000 and 1999 batch</div></div>
+    <p class="tag">Celebrating 25 Years of Memories &amp; Beyond</p>
+    <div class="date">Sun, 13 Dec 2026 · 10 AM – 2 PM</div>
+    <p class="place">Bal Bharati Public School, Ganga Ram Campus</p>
+  </div>
+
+  <div id="countWrap">
+    <div class="count" id="count" aria-live="off"></div>
+  </div>
+  <div class="now" id="nowCard" hidden><div class="lab">Happening now</div><div id="nowText"></div></div>
+
+<div class="colL"><div class="card film" id="film-home">
+    <div class="lab">Class of 2001 Reunion Video · 10:20 AM</div>
+    <h3>The way we were</h3>
+    <video controls playsinline preload="none" poster="media/class2001-poster.jpg"><source src="media/class2001.mp4" type="video/mp4"></video>
+    <p class="note" style="margin:8px 0 0">An eight-minute collage of school-day photos from the batch of 2001 and friends.</p>
+  </div>
+  <div class="quick">
+    <a href="#agenda"><b>Agenda</b><span>The day, hour by hour</span></a>
+    <a href="#classmates"><b>Classmates</b><span>Then &amp; Now profiles</span></a>
+    <a href="#memories"><b>Memories</b><span>Old photos &amp; today's</span></a>
+    <a href="https://maps.google.com/?q=Bal+Bharati+Public+School+Ganga+Ram+Hospital+Marg+New+Delhi+110060"><b>Map ↗</b><span>Ganga Ram Hospital Marg</span></a>
+  </div></div>
+<div class="colR">
+  <div class="card">
+    <div class="lab">Join the directory</div>
+    <h3>Be in Classmates &amp; Memories</h3>
+    <p class="muted" style="margin:0 0 12px">Send your batch rep on WhatsApp your name, batch and section, a school-days photo, a recent one and a few lines on life lately. Old class photos are welcome too. We add them to the site through the day.</p>
+    <div class="row"><a class="btn" href="#classmates">See classmates</a><a class="btn ghost" href="#memories">See memories</a></div>
+  </div>
+
+  <div class="card fill">
+    <p style="margin-top:0">Let's put our busy lives aside for a few hours and become schoolchildren once again. Come back to where our dreams began, celebrate how far we have come, and create memories for the next 25 years.</p>
+    <p class="muted" style="margin-bottom:0">Bring along the friends and peers you have been longing to meet.<i style="display:block;margin-top:18px">Batch representatives &amp; Volunteers, 2001, 2000 &amp; 1999</i></p>
+  </div>
+</div>
+  <div class="card awaits">
+    <div class="big">What awaits us?</div>
+    <ul class="await">
+      <li><b>Meet &amp; Greet</b> · Reconnect with old friends and make new connections across batches.</li>
+      <li><b>Nostalgia at the Auditorium</b> · Relive our school days through cherished memories.</li>
+      <li><b>A Walk Down Memory Lane</b> · Revisit our classrooms, corridors and favourite corners of the school.</li>
+      <li><b>Reconnecting with Our Principal &amp; Alumni Leadership</b> · Express our gratitude, share our journeys and strengthen our alumni community.</li>
+      <li><b>Lunch &amp; Conversations</b> · A meal together, filled with laughter and endless conversations. Less glitz than the Alumnite, more time to re-establish connection.</li>
+    </ul>
+  </div>
+
+</section>
+
+<!-- AGENDA -->
+<section class="view" id="v-agenda">
+  <h2>Programme</h2>
+  <p class="muted" style="margin-top:0">Sunday, 13 December 2026 · Auditorium &amp; campus, BBPS Ganga Ram</p>
+  <div class="card"><ol class="tl" id="tl"></ol></div>
+  <div class="card">
+    <div class="lab">Venue</div>
+    <h3>Bal Bharati Public School, Ganga Ram Campus</h3>
+    <p class="muted" style="margin:0 0 12px">Gangaram Hospital Marg, New Delhi 110060</p>
+    <a class="btn" href="https://maps.google.com/?q=Bal+Bharati+Public+School+Ganga+Ram+Hospital+Marg+New+Delhi+110060">Open in Google Maps ↗</a>
+  </div>
+</section>
+
+<!-- CLASSMATES -->
+<section class="view" id="v-classmates">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Classmates</h2><a class="btn" href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec" target="_blank" rel="noopener">+ Add my profile</a></div>
+  <p class="note" style="margin:0 0 10px">Profiles are added after an organiser approves them. <a href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec" target="_blank" rel="noopener">See newly added profiles ↗</a></p>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Search name, nickname or city" aria-label="Search classmates">
+    <div class="chips" id="batchChips" role="group" aria-label="Batch"></div>
+    <select id="sec" aria-label="Section"><option value="">All sections</option></select>
+  </div>
+    <div class="grid" id="dir"></div>
+</section>
+
+<!-- PROFILE -->
+<section class="view" id="v-profile">
+  <a href="#classmates" class="ui" style="display:inline-block;margin-bottom:10px;text-decoration:none">← All classmates</a>
+  <div id="prof"></div>
+</section>
+
+<!-- MEMORIES -->
+<section class="view" id="v-memories">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Memories</h2><a class="btn" href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec?tab=photos" target="_blank" rel="noopener">+ Upload photos</a></div>
+  <p class="note" style="margin:0 0 10px">Photos appear after an organiser approves them. <a href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec?tab=photos" target="_blank" rel="noopener">See newly shared photos ↗</a></p>
+  <div class="chips" id="themeChips" role="group" aria-label="Theme" style="margin-bottom:12px"></div>
+<div class="card film" id="film-mem">
+    <div class="lab">Class of 2001 Reunion Video · 10:20 AM</div>
+    <h3>The way we were</h3>
+    <video controls playsinline preload="none" poster="media/class2001-poster.jpg"><source src="media/class2001.mp4" type="video/mp4"></video>
+    <p class="note" style="margin:8px 0 0">An eight-minute collage of school-day photos from the batch of 2001 and friends.</p>
+  </div>
+  <p class="sample" id="galNote" hidden></p>
+  <div class="gal" id="gal"></div>
+</section>
+
+<!-- MORE -->
+<section class="view" id="v-more">
+  <h2>More</h2>
+  <div class="card list">
+    <a href="#agenda"><span>Programme agenda</span><span>›</span></a>
+    <a href="https://maps.google.com/?q=Bal+Bharati+Public+School+Ganga+Ram+Hospital+Marg+New+Delhi+110060"><span>Directions to the campus</span><span>↗</span></a>
+    <div class="it"><span>Share this site</span><button class="btn ghost" id="copyLink" style="min-height:38px;padding:6px 14px">Copy link</button></div>
+  </div>
+  <div class="card">
+    <div class="lab">Organised by</div>
+    <h3>Batch representatives &amp; Volunteers</h3>
+    <p class="muted" style="margin:0">Batches of 2001, 2000 &amp; 1999, with the Alumni Association, Bal Bharati Public School, Ganga Ram Hospital Marg. For anything on the day, reach your batch rep on the batch WhatsApp group.</p>
+  </div>
+  <div class="card">
+    <div class="lab">FAQs</div>
+    <details><summary>Who can come?</summary><p class="muted">Everyone from the 1999, 2000 and 2001 batches. Bring along friends and peers from these batches you have been longing to meet.</p></details>
+    <details><summary>What time should I arrive?</summary><p class="muted">Coffee and networking start at 10:00 AM. The programme begins at 10:20 AM with the Class of 2001 reunion video, and lunch is at 1:45 PM.</p></details>
+    <details><summary>How do I get my profile on the site?</summary><p class="muted">Send your batch rep on WhatsApp your name, batch, section, a school-days photo, a recent photo and a few lines on life lately. City, profession and LinkedIn are optional.</p></details>
+    <details><summary>How do I share photos?</summary><p class="muted">Send old class photos or today's pictures to your batch rep on WhatsApp with a one-line caption. They are added to Memories through the day.</p></details>
+    <details><summary>Who can see the site?</summary><p class="muted">Anyone with this link. Only send photos you are happy to share with the three batches, and only of people who are fine being in them.</p></details>
+  </div>
+  <p class="note" style="text-align:center">Made for the 2001, 2000 &amp; 1999 batches · BBPS Ganga Ram</p>
+</section>
+</main>
+
+<nav class="bn" aria-label="Main">
+  <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
+  <a href="#memories"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Memories</a>
+  <a href="#classmates"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>Classmates</a>
+  <a href="#agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a>
+  <a href="#more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>More</a>
+</nav>
+
+
+<dialog id="lb"><button type="button" class="x" data-close aria-label="Close" style="color:#eee">×</button><div class="lbw"><button type="button" class="nav" id="lbPrev" aria-label="Previous photo">‹</button><img id="lbImg" alt=""><button type="button" class="nav" id="lbNext" aria-label="Next photo">›</button></div><p id="lbCap"></p></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>typeof u==='string'&&/^(https:\/\/|img\/[\w.-]+$)/.test(u);
+
+/* ---- Event time (IST) ---- */
+const START=Date.parse('2026-12-13T10:00:00+05:30');
+const AG=[
+ ['10:00','10:20','Coffee and informal networking'],
+ ['10:20','10:30','Class of 2001 Reunion Video','Emcee welcome and agenda setting · <a href="#memories">Watch the video</a>'],
+ ['10:30','11:00','Welcome address by President AA, BBPS GRH, Jitendra Keswani','School video since 2000 · Address by the Principal BBPS GRH, Mr. Dua · Tributes to the deceased · Group photograph'],
+ ['11:00','11:45','Open Mic for all alumni joining'],
+ ['11:45','12:00','A few words by teachers','Ms. Nita Nijhara and Ms. Anju Arora'],
+ ['12:00','12:10','Coffee break'],
+ ['12:10','13:00','Walk-around of school premises','Sports · Group photograph 2 in the PT Ground'],
+ ['13:00','13:30','Musical performance'],
+ ['13:30','13:45','Thank you message by batch reps','School track · Mementos and photographs'],
+ ['13:45','14:45','Lunch &amp; conversations']
+];
+const at=t=>Date.parse('2026-12-13T'+t+':00+05:30');
+const fmt=t=>{let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+function renderAgenda(){
+  const n=Date.now();
+  $('#tl').innerHTML=AG.map(([s,e,t,sub])=>{
+    const live=n>=at(s)&&n<at(e),done=n>=at(e);
+    const mins=(at(e)-at(s))/60000;
+    return `<li class="${live?'live':done?'done':''}"><div class="tm">${fmt(s)}<small>${mins} min</small></div><div class="it"><div><b>${t}</b> ${live?'<span class="pill fill">Now</span>':''}</div>${sub?`<div class="muted">${sub}</div>`:''}</div></li>`;
+  }).join('');
+}
+function tick(){
+  const n=Date.now(), d=START-n;
+  if(d>0){
+    const D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60,S=Math.floor(d/1e3)%60;
+    $('#count').innerHTML=[[D,'days'],[H,'hours'],[M,'mins'],[S,'secs']].map(([v,l])=>`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+  } else $('#countWrap').hidden=true;
+  const cur=AG.find(([s,e])=>n>=at(s)&&n<at(e));
+  $('#nowCard').hidden=!cur;
+  if(cur)$('#nowText').innerHTML=`<b>${cur[2]}</b> · until ${fmt(cur[1])}`;
+}
+
+/* ---- Data ---- */
+/* Entries added by the organisers. Images live beside the page in img/. */
+const DATA={profiles:[
+],photos:[
+{"img": "img/wa-7c105b4a.jpg", "theme": "Trips", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a0176.jpg", "theme": "School days", "name": "", "batch": "", "caption": "On stage, junior school"},
+{"img": "img/c1a9926.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9927.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9928.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9930.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9931.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9934.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9936.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/wa-8fdb9489.jpg", "theme": "School days", "name": "", "batch": "", "caption": ""},
+{"img": "img/wa-f512beea.jpg", "theme": "Trips", "name": "", "batch": "", "caption": ""},
+{"img": "img/wa-d4c7df19.jpg", "theme": "School days", "name": "", "batch": "", "caption": ""},
+{"img": "img/wa-034e332e.jpg", "theme": "School days", "name": "", "batch": "", "caption": ""},
+{"img": "img/wa-b8c16a8d.jpg", "theme": "School days", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9938.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9939.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9940.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9942.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9944.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9945.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9946.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9947.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/c1a9948.jpg", "theme": "Farewell", "name": "", "batch": "", "caption": ""},
+{"img": "img/v01.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v02.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v03.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v04.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v05.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v06.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v07.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v08.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v09.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v10.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v11.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v12a.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v12b.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v13.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v14.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v15.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v16.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v17.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v18.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v19.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v20.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v21.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v22.jpg", "theme": "Farewell", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v23.jpg", "theme": "Farewell", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v24.jpg", "theme": "Farewell", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v25a.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v25b.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v26.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v27.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v28.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v29.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v30.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v31.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v32.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v34.jpg", "theme": "Farewell", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v35.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""},
+{"img": "img/v36.jpg", "theme": "School days", "name": "", "batch": "2001", "caption": ""}
+]};
+let P=DATA.profiles,PH=DATA.photos;
+const THEMES=['All','Farewell','Trips','School days','Nostalgia Day 2026'];
+let bf='All',tf='All';
+
+function load(){renderDir();renderGal();route()}
+/* Approved entries from the Google app (works when the site is hosted outside Claude). */
+const FEED='https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec?feed=1';
+if(!/claude|anthropic/.test(location.hostname))fetch(FEED).then(r=>r.json()).then(d=>{
+  const fix=x=>THEMES.includes(x.theme)?x:Object.assign({},x,{theme:'School days'});
+  P=(d.profiles||[]).filter(x=>x&&x.name).concat(P);PH=(d.photos||[]).filter(x=>x&&okUrl(x.img)).map(fix).concat(PH);
+  renderDir();renderGal();route()}).catch(()=>{});
+
+/* ---- Directory ---- */
+$('#batchChips').innerHTML=['All','1999','2000','2001'].map(b=>`<button class="chip" data-b="${b}" aria-pressed="${b==='All'}">${b==='All'?'All batches':b}</button>`).join('');
+$('#batchChips').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;bf=b.dataset.b;$$('#batchChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderDir()});
+$('#q').addEventListener('input',renderDir);$('#sec').addEventListener('change',renderDir);
+const ini=n=>esc((n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase());
+const pic=(u,n)=>okUrl(u)?`<img src="${esc(u)}" alt="" loading="lazy">`:ini(n);
+function renderDir(){
+  const secs=[...new Set(P.map(p=>p.section).filter(Boolean))].sort();
+  const sv=$('#sec').value;
+  $('#sec').innerHTML='<option value="">All sections</option>'+secs.map(s=>`<option ${s===sv?'selected':''}>${esc(s)}</option>`).join('');
+  const q=$('#q').value.trim().toLowerCase();
+  const L=P.filter(p=>(bf==='All'||p.batch===bf)&&(!sv||p.section===sv)&&(!q||[p.name,p.nickname,p.city].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  $('#dir').innerHTML=L.length?L.map(p=>`<a class="pc" href="#p-${esc(p.id)}"><div class="ph">${pic(p.nowImg||p.thenImg,p.name)}</div><div class="tx"><b>${esc(p.name)}</b><span>${esc([p.batch,p.section&&'Sec '+p.section,p.city].filter(Boolean).join(' · '))}</span>${p.attending==='yes'?'<div style="margin-top:6px"><span class="pill">Attending</span></div>':''}</div></a>`).join('')
+    :`<div class="empty card" style="grid-column:1/-1"><h3>${P.length?'No one matches that yet':'Profiles coming soon'}</h3><p class="muted">${P.length?'Try another batch or section.':'Send your batch rep a school-days photo, a recent one and a few lines, and you will appear here.'}</p></div>`;
+}
+function renderProfile(id){
+  const p=P.find(x=>String(x.id)===id);
+  if(!p){$('#prof').innerHTML='<div class="card empty"><h3>Profile not found</h3><p class="muted">It may not have been added yet.</p></div>';return}
+  const att={yes:'Attending',maybe:'Maybe attending',no:"Can't make it"}[p.attending];
+  $('#prof').innerHTML=`
+  <div class="card" style="overflow:hidden"><div class="cover"></div>
+   <div class="av">${pic(p.nowImg||p.thenImg,p.name)}</div>
+   <h2 class="pname">${esc(p.name)}</h2>
+   ${p.nickname?`<div class="nick">“${esc(p.nickname)}”</div>`:''}
+   <div class="meta">${esc(['Batch of '+p.batch,p.section&&'Section '+p.section,p.house&&p.house+' House'].filter(Boolean).join(' · '))}</div>
+   ${p.lately?`<div class="lab">Life, lately</div><p class="lately" style="margin-top:0">${esc(p.lately)}</p>`:''}
+   <div class="row">${att?`<span class="pill">${att}</span>`:''}</div>
+   <div class="row" style="margin-top:12px">${okUrl(p.linkedin)?`<a href="${esc(p.linkedin)}" class="ui" style="font-weight:600">LinkedIn ↗</a>`:''}</div>
+  </div>
+  ${(p.thenImg||p.nowImg)?`<div class="card"><h3>Then / Now</h3><div class="tn">
+    <div><h3>Then<span>${esc(p.batch)}</span></h3><div class="im">${okUrl(p.thenImg)?`<img src="${esc(p.thenImg)}" alt="${esc(p.name)} in school">`:'No photo yet'}</div></div>
+    <div><h3>Now<span>2026</span></h3><div class="im">${okUrl(p.nowImg)?`<img src="${esc(p.nowImg)}" alt="${esc(p.name)} today">`:'No photo yet'}</div></div>
+  </div></div>`:''}
+  ${p.focus?`<div class="card"><div class="lab">Professional focus</div><p style="margin:0;font-size:19px">${esc(p.focus)}</p></div>`:''}
+  ${(p.city||p.country)?`<div class="card"><h3>About</h3>${p.city?`<div class="lab">Current city</div><p style="margin:0 0 10px">${esc(p.city)}</p>`:''}${p.country?`<div class="lab">Country</div><p style="margin:0">${esc(p.country)}</p>`:''}</div>`:''}
+`;
+}
+
+/* ---- Gallery ---- */
+$('#themeChips').innerHTML=THEMES.map(t=>`<button class="chip" data-t="${t}" aria-pressed="${t==='All'}">${t}</button>`).join('');
+$('#themeChips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tf=b.dataset.t;$$('#themeChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderGal()});
+function renderGal(){
+  const L=PH.filter(x=>tf==='All'||x.theme===tf);
+  $('#gal').innerHTML=L.map((x,i)=>okUrl(x.img)?`<figure data-i="${PH.indexOf(x)}"><img src="${esc(x.img)}" alt="${esc(x.caption||'Memory')}" loading="lazy">${(x.caption||x.name||x.batch)?`<figcaption>${x.caption?esc(x.caption)+'<br>':''}${x.name?`<b>${esc(x.name)}</b>`:''}${x.batch?(x.name?' · ':'Batch of ')+esc(x.batch):''}</figcaption>`:''}</figure>`:'').join('');
+  $('#galNote').hidden=!!L.length;
+  $('#galNote').innerHTML=L.length?'':`<span class="card empty" style="display:block"><b style="font-size:19px;color:var(--ink)">No photos here yet</b><br>Send old class photos or today's pictures to your batch rep on WhatsApp.</span>`;
+}
+let cur=[],ci=0;
+function show(k){ci=(k+cur.length)%cur.length;const x=cur[ci];$('#lbImg').src=x.img;$('#lbCap').textContent=[x.caption,x.name,x.batch&&'Batch of '+x.batch].filter(Boolean).join(' · ')+'   '+(ci+1)+' / '+cur.length}
+$('#gal').addEventListener('click',e=>{const f=e.target.closest('figure');if(!f)return;cur=PH.filter(x=>(tf==='All'||x.theme===tf)&&okUrl(x.img));show(cur.indexOf(PH[f.dataset.i]));$('#lb').showModal()});
+$('#lbPrev').addEventListener('click',()=>show(ci-1));$('#lbNext').addEventListener('click',()=>show(ci+1));
+document.addEventListener('keydown',e=>{if(!$('#lb').open)return;if(e.key==='ArrowLeft')show(ci-1);if(e.key==='ArrowRight')show(ci+1)});
+{let sx=null;$('#lb').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(ci+(dx<0?1:-1));sx=null})}
+
+/* ---- Routing ---- */
+function route(){
+  let h=location.hash.slice(1)||'home';
+  let v=h.startsWith('p-')?'profile':h;
+  if(!$('#v-'+v)){v='home';h='home'}
+  $$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  const nv=v==='profile'?'classmates':v;
+  $$('nav.bn a').forEach(a=>{if(a.getAttribute('href')==='#'+nv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='profile')renderProfile(h.slice(2));
+  if(v==='agenda')renderAgenda();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* ---- Lightbox ---- */
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
+$('#lb').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+
+$('#copyLink').addEventListener('click',async e=>{
+  const url=window.SITE_URL||location.href.split('#')[0];
+  try{await navigator.clipboard.writeText(url);e.target.textContent='Copied'}catch(err){e.target.textContent='Copy from address bar'}
+  setTimeout(()=>e.target.textContent='Copy link',2000);
+});
+
+tick();setInterval(tick,1000);setInterval(()=>{if($('#v-agenda').classList.contains('on'))renderAgenda()},60000);
+load();
+}
+</script>
+</body>
+</html>
