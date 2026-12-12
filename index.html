@@ -468,7 +468,7 @@ function renderProfile(id){
     <div><h3>Then<span>${esc(p.batch)}</span></h3><div class="im">${okUrl(p.thenImg)?`<img src="${esc(p.thenImg)}" alt="${esc(p.name)} in school">`:'No photo yet'}</div></div>
     <div><h3>Now<span>2026</span></h3><div class="im">${okUrl(p.nowImg)?`<img src="${esc(p.nowImg)}" alt="${esc(p.name)} today">`:'No photo yet'}</div></div>
   </div></div>`:''}
-  ${p.focus?`<div class="card"><div class="lab">Professional focus</div><p style="margin:0;font-size:19px">${esc(p.focus)}</p></div>`:''}
+  ${p.focus?`<div class="card"><div class="lab">Professional focus</div><p style="margin:0;font-size:16px;line-height:1.55">${esc(p.focus)}</p></div>`:''}
   ${(p.city||p.country)?`<div class="card"><h3>About</h3>${p.city?`<div class="lab">Current city</div><p style="margin:0 0 10px">${esc(p.city)}</p>`:''}${p.country?`<div class="lab">Country</div><p style="margin:0">${esc(p.country)}</p>`:''}</div>`:''}
 `;
 }
