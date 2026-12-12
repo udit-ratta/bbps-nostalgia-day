@@ -429,7 +429,8 @@ if(!/claude|anthropic/.test(location.hostname))fetch(FEED).then(r=>r.json()).the
   P=(d.profiles||[]).filter(x=>x&&x.name).concat(P);
   const F=(d.photos||[]).filter(x=>x&&okUrl(x.img)).map(fix);
   /* Once the admin sheet holds the website photos (ids "site-…"), it decides which are shown; until then add submissions on top. */
-  PH=F.some(x=>String(x.id).startsWith('site-'))?F:F.concat(PH);
+  const site=x=>String(x.id).startsWith('site-')||/\/img\/[\w.-]+$/.test(x.img);
+  PH=F.some(site)?F:F.concat(PH);
   renderDir();renderGal();route()}).catch(()=>{});
 
 /* ---- Directory ---- */
