@@ -426,7 +426,10 @@ function load(){renderDir();renderGal();route()}
 const FEED='https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec?feed=1';
 if(!/claude|anthropic/.test(location.hostname))fetch(FEED).then(r=>r.json()).then(d=>{
   const fix=x=>THEMES.includes(x.theme)?x:Object.assign({},x,{theme:'School days'});
-  P=(d.profiles||[]).filter(x=>x&&x.name).concat(P);PH=(d.photos||[]).filter(x=>x&&okUrl(x.img)).map(fix).concat(PH);
+  P=(d.profiles||[]).filter(x=>x&&x.name).concat(P);
+  const F=(d.photos||[]).filter(x=>x&&okUrl(x.img)).map(fix);
+  /* Once the admin sheet holds the website photos (ids "site-…"), it decides which are shown; until then add submissions on top. */
+  PH=F.some(x=>String(x.id).startsWith('site-'))?F:F.concat(PH);
   renderDir();renderGal();route()}).catch(()=>{});
 
 /* ---- Directory ---- */
