@@ -99,6 +99,8 @@ textarea{min-height:96px;resize:vertical}
 .tn h3 span{color:var(--acc);font-size:26px;margin-left:4px}
 .tn .im{aspect-ratio:4/5;background:var(--navy);border-radius:10px;overflow:hidden;display:grid;place-items:center;color:var(--soft);font:13px Inter,sans-serif;text-align:center;padding:6px}
 .tn .im img{width:100%;height:100%;object-fit:cover}
+.cnt{font:600 14px Inter,sans-serif;color:var(--acc);opacity:.85;vertical-align:middle}
+.chip i{font-style:normal;opacity:.7;margin-left:4px}
 /* memories */
 .film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top:6px}
 .gal{columns:220px;column-gap:12px}
@@ -242,7 +244,7 @@ dialog form{padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
 
 <!-- CLASSMATES -->
 <section class="view" id="v-classmates">
-  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Classmates</h2><a class="btn" href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec" target="_blank" rel="noopener">+ Add my profile</a></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Classmates <span class="cnt" id="pCount"></span></h2><a class="btn" href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec" target="_blank" rel="noopener">+ Add my profile</a></div>
   <p class="note" style="margin:0 0 10px">Profiles are added after an organiser approves them. <a href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec" target="_blank" rel="noopener">See newly added profiles ↗</a></p>
   <div class="filters">
     <input type="search" id="q" placeholder="Search name, nickname or city" aria-label="Search classmates">
@@ -260,7 +262,7 @@ dialog form{padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
 
 <!-- MEMORIES -->
 <section class="view" id="v-memories">
-  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Memories</h2><a class="btn" href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec?tab=photos" target="_blank" rel="noopener">+ Upload photos</a></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Memories <span class="cnt" id="phCount"></span></h2><a class="btn" href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec?tab=photos" target="_blank" rel="noopener">+ Upload photos</a></div>
   <p class="note" style="margin:0 0 10px">Photos appear after an organiser approves them. <a href="https://script.google.com/macros/s/AKfycbxnHSIFw_7yh47acD1o7y0OiYtM7TiDBsIeLereTsXwqM1KUzLvm3gFssaMIQbYIjm8/exec?tab=photos" target="_blank" rel="noopener">See newly shared photos ↗</a></p>
   <div class="chips" id="themeChips" role="group" aria-label="Theme" style="margin-bottom:12px"></div>
 <div class="card film" id="film-mem">
@@ -434,6 +436,7 @@ $('#q').addEventListener('input',renderDir);$('#sec').addEventListener('change',
 const ini=n=>esc((n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase());
 const pic=(u,n)=>okUrl(u)?`<img src="${esc(u)}" alt="" loading="lazy">`:ini(n);
 function renderDir(){
+  $('#pCount').textContent=P.length?P.length+(P.length===1?' profile':' profiles'):'';
   const secs=[...new Set(P.map(p=>p.section).filter(Boolean))].sort();
   const sv=$('#sec').value;
   $('#sec').innerHTML='<option value="">All sections</option>'+secs.map(s=>`<option ${s===sv?'selected':''}>${esc(s)}</option>`).join('');
@@ -441,7 +444,7 @@ function renderDir(){
   const L=P.filter(p=>(bf==='All'||p.batch===bf)&&(!sv||p.section===sv)&&(!q||[p.name,p.nickname,p.city].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>a.name.localeCompare(b.name));
   $('#dir').innerHTML=L.length?L.map(p=>`<a class="pc" href="#p-${esc(p.id)}"><div class="ph">${pic(p.nowImg||p.thenImg,p.name)}</div><div class="tx"><b>${esc(p.name)}</b><span>${esc([p.batch,p.section&&'Sec '+p.section,p.city].filter(Boolean).join(' · '))}</span>${p.attending==='yes'?'<div style="margin-top:6px"><span class="pill">Attending</span></div>':''}</div></a>`).join('')
-    :`<div class="empty card" style="grid-column:1/-1"><h3>${P.length?'No one matches that yet':'Profiles coming soon'}</h3><p class="muted">${P.length?'Try another batch or section.':'Send your batch rep a school-days photo, a recent one and a few lines, and you will appear here.'}</p></div>`;
+    :`<div class="empty card" style="grid-column:1/-1"><h3>${P.length?'No one matches that yet':'Profiles coming soon'}</h3><p class="muted">${P.length?'Try another batch or section.':'Tap <b>+ Add my profile</b> above to add a school-days photo, a recent one and a few lines.'}</p></div>`;
 }
 function renderProfile(id){
   const p=P.find(x=>String(x.id)===id);
@@ -467,13 +470,15 @@ function renderProfile(id){
 }
 
 /* ---- Gallery ---- */
-$('#themeChips').innerHTML=THEMES.map(t=>`<button class="chip" data-t="${t}" aria-pressed="${t==='All'}">${t}</button>`).join('');
+function themeChips(){const ok=PH.filter(x=>okUrl(x.img));$('#themeChips').innerHTML=THEMES.map(t=>`<button class="chip" data-t="${t}" aria-pressed="${t===tf}">${t}<i>${t==='All'?ok.length:ok.filter(x=>x.theme===t).length}</i></button>`).join('')}
+themeChips();
 $('#themeChips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tf=b.dataset.t;$$('#themeChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderGal()});
 function renderGal(){
+  themeChips();$('#phCount').textContent=PH.filter(x=>okUrl(x.img)).length+' photos';
   const L=PH.filter(x=>tf==='All'||x.theme===tf);
   $('#gal').innerHTML=L.map((x,i)=>okUrl(x.img)?`<figure data-i="${PH.indexOf(x)}"><img src="${esc(x.img)}" alt="${esc(x.caption||'Memory')}" loading="lazy">${(x.caption||x.name||x.batch)?`<figcaption>${x.caption?esc(x.caption)+'<br>':''}${x.name?`<b>${esc(x.name)}</b>`:''}${x.batch?(x.name?' · ':'Batch of ')+esc(x.batch):''}</figcaption>`:''}</figure>`:'').join('');
   $('#galNote').hidden=!!L.length;
-  $('#galNote').innerHTML=L.length?'':`<span class="card empty" style="display:block"><b style="font-size:19px;color:var(--ink)">No photos here yet</b><br>Send old class photos or today's pictures to your batch rep on WhatsApp.</span>`;
+  $('#galNote').innerHTML=L.length?'':`<span class="card empty" style="display:block"><b style="font-size:19px;color:var(--ink)">No photos here yet</b><br>Tap <b>+ Upload photos</b> above to share old class photos or today's pictures.</span>`;
 }
 let cur=[],ci=0;
 function show(k){ci=(k+cur.length)%cur.length;const x=cur[ci];$('#lbImg').src=x.img;$('#lbCap').textContent=[x.caption,x.name,x.batch&&'Batch of '+x.batch].filter(Boolean).join(' · ')+'   '+(ci+1)+' / '+cur.length}
